@@ -12,8 +12,8 @@
         <div class="nav-right-container">
             <ul id="nav-links" class="nav-links">
                 <li>
-                    <a href="/dashboard" class="nav-item">
-                        Dashboard
+                    <a href="/login" class="nav-item" id="auth-nav-link">
+                        Login
                     </a>
                 </li>
                 <li>
@@ -56,6 +56,27 @@
         const navLinks = document.getElementById("nav-links");
         const navItems = document.querySelectorAll(".nav-item");
         const themeBtn = document.getElementById("theme-toggle");
+        const authNavLink = document.getElementById("auth-nav-link");
+
+        if (authNavLink) {
+            fetch("/api/auth/status", {
+                cache: "no-store",
+                credentials: "same-origin",
+            })
+                .then((response) => {
+                    if (!response.ok) throw new Error("Unable to check sign-in status");
+                    return response.json();
+                })
+                .then((status) => {
+                    const authenticated = status.authenticated === true;
+                    authNavLink.textContent = authenticated ? "Dashboard" : "Login";
+                    authNavLink.href = authenticated ? "/dashboard" : "/login";
+                })
+                .catch(() => {
+                    authNavLink.textContent = "Login";
+                    authNavLink.href = "/login";
+                });
+        }
 
         if (!menuBtn || !navLinks) return;
 

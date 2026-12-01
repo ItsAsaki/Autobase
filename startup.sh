@@ -44,6 +44,8 @@ trap cleanup EXIT INT TERM
 dotnet watch run --project Autobase.csproj --urls http://127.0.0.1:5069 &
 backend_pid=$!
 
+sleep 3
+
 bun run dev:frontend &
 frontend_pid=$!
 

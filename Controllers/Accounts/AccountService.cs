@@ -1,13 +1,19 @@
 namespace Autobase.Controllers.Accounts;
 
-public class AccountService
+public interface IAccountService
 {
-    public AccountResponse GetByReference(string empty)
+    AccountResponse GetByReference(string reference);
+    AccountRecord? Authenticate(string usernameOrEmail, string password);
+}
+
+public sealed class AccountService(AccountRepository repository) : IAccountService
+{
+    public AccountResponse GetByReference(string reference)
     {
-        var accountRecord = new AccountRepository().GetByReference(empty);
-        return new AccountResponse
-        {
-            Email = accountRecord.Email
-        };
+        var accountRecord = repository.GetByReference(reference);
+        return new AccountResponse(accountRecord.Email);
     }
+
+    public AccountRecord? Authenticate(string usernameOrEmail, string password) =>
+        repository.Authenticate(usernameOrEmail, password);
 }

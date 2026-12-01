@@ -8,7 +8,7 @@ public class TestRepository
     {
         _storage.Add("", new TestRecord
         {
-            Text = "Make by Asaki (あさき)",
+            Text = "Made by Asaki (あさき)",
             Reference = "0000"
         });
     }

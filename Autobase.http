@@ -9,3 +9,20 @@ GET {{Autobase_HostAddress}}/test
 Accept: application/json
 
 ###
+
+POST {{Autobase_HostAddress}}/account/login
+Content-Type: application/json
+
+{
+  "username": "test@test.com",
+  "password": "12345678"
+}
+
+###
+
+GET {{Autobase_HostAddress}}/auth/status
+Accept: application/json
+
+###
+
+POST {{Autobase_HostAddress}}/account/logout
