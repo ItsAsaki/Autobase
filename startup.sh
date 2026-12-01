@@ -2,13 +2,27 @@
 
 set -e
 
+for port in 4321 5069; do
+  if nc -z 127.0.0.1 "$port" >/dev/null 2>&1; then
+    echo "Cannot start Autobase: port $port is already in use." >&2
+    echo "Stop the existing service on that port, then run ./startup.sh again." >&2
+    exit 1
+  fi
+done
+
 cleanup() {
   trap - EXIT INT TERM
   if [[ -n "${backend_pid:-}" ]]; then
-    kill "$backend_pid" 2>/dev/null || true
+    kill -INT "$backend_pid" 2>/dev/null || true
   fi
   if [[ -n "${frontend_pid:-}" ]]; then
-    kill "$frontend_pid" 2>/dev/null || true
+    kill -INT "$frontend_pid" 2>/dev/null || true
+  fi
+  if [[ -n "${backend_pid:-}" ]]; then
+    wait "$backend_pid" 2>/dev/null || true
+  fi
+  if [[ -n "${frontend_pid:-}" ]]; then
+    wait "$frontend_pid" 2>/dev/null || true
   fi
 }
 

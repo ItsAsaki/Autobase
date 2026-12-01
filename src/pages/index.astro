@@ -28,14 +28,14 @@ import Nav from "../layouts/Nav.astro";
     const status = document.querySelector("#backend-status");
 
     // Using the api to connect to C#
-    fetch("/api/account")
+    fetch("/api/test")
         .then((response) => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
         })
-        .then((account) => {
+        .then((test) => {
             if (status)
-                status.textContent = `C# backend connected: ${account.email}`;
+                status.textContent = `${test.text}`;
         })
         .catch((error) => {
             if (status)

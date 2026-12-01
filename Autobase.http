@@ -4,3 +4,8 @@ GET {{Autobase_HostAddress}}/account
 Accept: application/json
 
 ###
+
+GET {{Autobase_HostAddress}}/test
+Accept: application/json
+
+###
