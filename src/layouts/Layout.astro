@@ -23,7 +23,7 @@ import Footer from "./Footer.astro";
                 }
             })();
             const prefersDark = window.matchMedia(
-                "(prefers-color-scheme: dark)",
+                "(prefers-color-scheme: light)",
             ).matches;
             document.documentElement.dataset.theme =
                 savedTheme === "light" || savedTheme === "dark"
