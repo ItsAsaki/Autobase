@@ -26,6 +26,16 @@
                     </a>
                 </li>
             </ul>
+            <button
+                id="theme-toggle"
+                class="theme-toggle"
+                type="button"
+                aria-label="Switch to dark mode"
+                aria-pressed="false"
+            >
+                <span class="theme-icon icon-moon" aria-hidden="true">☾</span>
+                <span class="theme-icon icon-sun" aria-hidden="true">☀</span>
+            </button>
         </div>
         <button
             id="menu-toggle"
@@ -46,8 +56,6 @@
         const navLinks = document.getElementById("nav-links");
         const navItems = document.querySelectorAll(".nav-item");
         const themeBtn = document.getElementById("theme-toggle");
-        const kbdBadge = document.getElementById("os-kbd-badge");
-        const searchBtn = document.getElementById("open-search-btn");
 
         if (!menuBtn || !navLinks) return;
 
@@ -72,12 +80,38 @@
 
         // Theme Toggle Functionality
         if (themeBtn) {
+            const updateThemeButton = () => {
+                const isDark =
+                    document.documentElement.getAttribute("data-theme") ===
+                    "dark";
+                themeBtn.setAttribute("aria-pressed", isDark.toString());
+                themeBtn.setAttribute(
+                    "aria-label",
+                    `Switch to ${isDark ? "light" : "dark"} mode`,
+                );
+            };
+
+            updateThemeButton();
             themeBtn.onclick = () => {
                 const currentTheme =
                     document.documentElement.getAttribute("data-theme");
                 const nextTheme = currentTheme === "light" ? "dark" : "light";
                 document.documentElement.setAttribute("data-theme", nextTheme);
-                localStorage.setItem("theme", nextTheme);
+                try {
+                    localStorage.setItem("theme", nextTheme);
+                } catch {
+                    // The current page theme still changes when storage is unavailable.
+                }
+                updateThemeButton();
+
+                themeBtn.classList.remove("is-spinning");
+                void themeBtn.offsetWidth;
+                themeBtn.classList.add("is-spinning");
+                themeBtn.addEventListener(
+                    "animationend",
+                    () => themeBtn.classList.remove("is-spinning"),
+                    { once: true },
+                );
             };
         }
     }

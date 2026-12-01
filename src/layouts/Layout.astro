@@ -13,14 +13,33 @@ import Footer from "./Footer.astro";
         <link rel="stylesheet" href="/styles/main.css" />
         <link rel="icon" href="/favicon.ico" />
         <title>Autobase</title>
+        <script is:inline>
+          (() => {
+            const savedTheme = (() => {
+                try {
+                    return localStorage.getItem("theme");
+                } catch {
+                    return null;
+                }
+            })();
+            const prefersDark = window.matchMedia(
+                "(prefers-color-scheme: dark)",
+            ).matches;
+            document.documentElement.dataset.theme =
+                savedTheme === "light" || savedTheme === "dark"
+                    ? savedTheme
+                    : prefersDark
+                      ? "dark"
+                      : "light";
+          })();
+        </script>
     </head>
     <body>
         <img id="background" src={background.src} alt="" fetchpriority="high" />
 
         <slot />
+        <Footer />
     </body>
-
-    <Footer />
 </html>
 
 <style>
