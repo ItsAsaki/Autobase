@@ -103,6 +103,126 @@ main {
     padding: 16px;
 }
 
+.login-page {
+    width: 100%;
+    padding: 84px 20px 48px;
+}
+
+.login-card {
+    width: min(100%, 460px);
+    padding: clamp(24px, 5vw, 40px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--card-bg);
+    box-shadow:
+        0 24px 70px rgba(50, 69, 255, 0.12),
+        0 8px 24px rgba(17, 24, 39, 0.08);
+    backdrop-filter: blur(20px);
+}
+
+.login-card h1,
+.login-description {
+    text-align: center;
+}
+
+.login-card h1 {
+    margin-bottom: 8px;
+}
+
+.login-description {
+    margin-bottom: 28px;
+}
+
+.login-form {
+    display: grid;
+    gap: 10px;
+}
+
+.login-form label {
+    margin-top: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.login-form input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.login-form input:focus-visible {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--border);
+}
+
+.login-submit {
+    min-height: 48px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--autobase-gradient);
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.login-submit:hover {
+    box-shadow: 0 8px 20px rgba(50, 69, 255, 0.28);
+    transform: translateY(-2px);
+}
+
+.login-submit:focus-visible,
+.login-forgot:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+.login-forgot {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 0;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.login-forgot:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.login-status {
+    min-height: 1.5em;
+    margin-top: 12px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .login-page {
+        padding: 76px 16px 32px;
+    }
+}
+
 h1 {
     font-size: clamp(2.5rem, 8vw, 5rem);
     margin: 0 0 0.25em;
