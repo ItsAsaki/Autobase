@@ -35,7 +35,7 @@ import Nav from "../layouts/Nav.astro";
         })
         .then((test) => {
             if (status)
-                status.textContent = `${test.text}`;
+                status.textContent = test.test;
         })
         .catch((error) => {
             if (status)
