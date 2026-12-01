@@ -1,70 +1,46 @@
-# AutoBase
+# Astro Starter Kit: Basics
 
-A small HTTP API built with C# and .NET for managing vehicle stock across organisations. AutoBase is a learning project focused on building a practical API and getting hands-on experience with HTTP.
+```sh
+bun create astro@latest -- --template basics
+```
 
-## What the API does
+> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
 
-The application follows a simple workflow:
+## 🚀 Project Structure
 
-1. A user creates an account and logs in.
-2. The user creates or joins a workspace.
-3. An organisation is set up within the workspace.
-4. Vehicles are added to the organisation's stock.
-5. Users can list and inspect the vehicles available to an organisation.
+Inside of your Astro project, you'll see the following folders and files:
 
-## Features
+```text
+/
+├── public/
+│   └── favicon.svg
+├── src
+│   ├── assets
+│   │   └── astro.svg
+│   ├── components
+│   │   └── Welcome.astro
+│   ├── layouts
+│   │   └── Layout.astro
+│   └── pages
+│       └── index.astro
+└── package.json
+```
 
-### Accounts
+To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
 
-- Register a new account.
-- Log in and authenticate users.
-- Associate users with workspaces and organisations.
+## 🧞 Commands
 
-### Workspaces and organisations
+All commands are run from the root of the project, from a terminal:
 
-- Create a workspace for a team or group of users.
-- Create organisations within a workspace.
-- Keep vehicle stock associated with the organisation that owns it.
+| Command                   | Action                                           |
+| :------------------------ | :----------------------------------------------- |
+| `bun install`             | Installs dependencies                            |
+| `bun dev`             | Starts local dev server at `localhost:4321`      |
+| `bun build`           | Build your production site to `./dist/`          |
+| `bun preview`         | Preview your build locally, before deploying     |
+| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
+| `bun astro -- --help` | Get help using the Astro CLI                     |
 
-### Vehicle stock
+## 👀 Want to learn more?
 
-- Add vehicles to an organisation's inventory.
-- Retrieve a list of available vehicles.
-- Store details such as make, model, registration, and stock status.
-- Add operations for editing and removing stock as the project develops.
-
-## Technical approach
-
-- Build the API using .NET controllers and REST conventions.
-- Keep the project organised around clear models and API endpoints.
-- Start with static, in-memory lists of objects.
-- Add validation and useful HTTP error responses.
-- Replace in-memory storage with PostgreSQL running in Docker.
-- Add a separate NUnit test project.
-- Cover important API behaviour and domain logic with unit and integration tests.
-
-## Development roadmap
-
-- [ ] Create the initial .NET API project.
-- [ ] Add account and login endpoints.
-- [ ] Add workspace and organisation endpoints.
-- [ ] Add vehicle stock endpoints.
-- [ ] Add request validation and consistent error responses.
-- [ ] Introduce PostgreSQL and persistent repositories.
-- [ ] Add Docker configuration for local services.
-- [ ] Add NUnit unit and integration tests.
-- [ ] Document example requests for the main workflows.
-
-## Trying the API
-
-During development, use a REST client to send requests to the API. Start with `POST` requests to create accounts, workspaces, organisations, and stock vehicles, then use `GET` requests to retrieve and inspect the results.
-
-Bruno is an open-source REST client; Insomnia is another option. Save example requests in a collection so they can be rerun as the API changes. A shared collection also makes it easier to demonstrate and test each workflow.
-
-## Contributing
-
-This is primarily a learning project, but suggestions and contributions are welcome. Keep changes small, preserve clear REST conventions, and add or update tests when application behaviour changes.
-
-## AI disclosure
-
-I use AI at work. It's a requirement, not a choice. The rest of my projects will not mention AI work or use disclosure text in the same way.
+Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
