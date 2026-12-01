@@ -1,0 +1,92 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../layouts/Nav.astro";
+---
+
+<Layout>
+    <Nav />
+    <div id="container">
+        <main>
+            <section id="hero" class="login-page">
+                <div class="login-card">
+                    <h1>Login</h1>
+                    <p class="login-description">
+                        Login to your Autobase account
+                    </p>
+                    <form id="login-form" class="login-form">
+                        <label for="username">Username or email</label>
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            autocomplete="username"
+                            required
+                        />
+
+                        <label for="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                        />
+
+                        <button class="login-submit" type="submit">Login</button>
+                        <button
+                            id="forgot-password"
+                            class="login-forgot"
+                            type="button"
+                        >
+                            Forgot password?
+                        </button>
+                    </form>
+                    <p
+                        id="login-status"
+                        class="login-status"
+                        aria-live="polite"
+                    ></p>
+                </div>
+            </section>
+        </main>
+    </div>
+</Layout>
+
+<script>
+    const form = document.querySelector<HTMLFormElement>("#login-form");
+    const status = document.querySelector<HTMLElement>("#login-status");
+    const forgotPasswordButton = document.querySelector<HTMLButtonElement>("#forgot-password");
+
+    form?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!status) return;
+
+        const formData = new FormData(form);
+        status.textContent = "Signing in...";
+
+        try {
+            const response = await fetch("/api/account/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: formData.get("username"),
+                    password: formData.get("password"),
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Login failed (HTTP ${response.status})`);
+            }
+
+            status.textContent = "Login successful.";
+        } catch (error) {
+            status.textContent = error instanceof Error
+                ? error.message
+                : "Unable to log in. Please try again.";
+        }
+    });
+
+    forgotPasswordButton?.addEventListener("click", () => {
+        window.location.href = "/forgot-password";
+    });
+</script>
