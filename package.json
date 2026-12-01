@@ -6,7 +6,9 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "./startup.sh",
+    "dev:frontend": "astro dev --host 127.0.0.1",
+    "dev:backend": "dotnet watch run --project Autobase.csproj --urls http://127.0.0.1:5069",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
