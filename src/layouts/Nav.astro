@@ -1,0 +1,90 @@
+---
+---
+
+<nav id="navbar">
+    <div class="nav-content">
+        <div class="logo">
+            <a style="color: var(--text); text-decoration: none" href="/">
+                Autobase
+            </a>
+        </div>
+
+        <div class="nav-right-container">
+            <ul id="nav-links" class="nav-links">
+                <li>
+                    <a href="/about" class="nav-item">
+                        About
+                    </a>
+                </li>
+                <li>
+                    <a
+                        target="_blank"
+                        href="https://twilltac.app"
+                        class="nav-item"
+                    >
+                        Twilltac
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <button
+            id="menu-toggle"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</nav>
+
+<script>
+    function setupNavigation() {
+        const menuBtn = document.getElementById("menu-toggle");
+        const navLinks = document.getElementById("nav-links");
+        const navItems = document.querySelectorAll(".nav-item");
+        const themeBtn = document.getElementById("theme-toggle");
+        const kbdBadge = document.getElementById("os-kbd-badge");
+        const searchBtn = document.getElementById("open-search-btn");
+
+        if (!menuBtn || !navLinks) return;
+
+        // Toggle mobile menu
+        function toggleMenu() {
+            const isExpanded = menuBtn.getAttribute("aria-expanded") === "true";
+            menuBtn.setAttribute("aria-expanded", (!isExpanded).toString());
+            menuBtn.classList.toggle("active");
+            navLinks.classList.toggle("active");
+        }
+
+        menuBtn.onclick = toggleMenu;
+
+        // Close menu when a link is clicked
+        navItems.forEach((link) => {
+            link.addEventListener("click", () => {
+                menuBtn.classList.remove("active");
+                navLinks.classList.remove("active");
+                menuBtn.setAttribute("aria-expanded", "false");
+            });
+        });
+
+        // Theme Toggle Functionality
+        if (themeBtn) {
+            themeBtn.onclick = () => {
+                const currentTheme =
+                    document.documentElement.getAttribute("data-theme");
+                const nextTheme = currentTheme === "light" ? "dark" : "light";
+                document.documentElement.setAttribute("data-theme", nextTheme);
+                localStorage.setItem("theme", nextTheme);
+            };
+        }
+    }
+
+    // Run on initial page load
+    setupNavigation();
+
+    // Support Astro View Transitions
+    document.addEventListener("astro:page-load", setupNavigation);
+</script>
