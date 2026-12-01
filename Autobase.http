@@ -1,0 +1,6 @@
+@Autobase_HostAddress = http://localhost:5069
+
+GET {{Autobase_HostAddress}}/account
+Accept: application/json
+
+###
