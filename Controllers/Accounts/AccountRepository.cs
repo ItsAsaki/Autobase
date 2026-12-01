@@ -2,29 +2,23 @@ namespace Autobase.Controllers.Accounts;
 
 public class AccountRepository
 {
-    private Dictionary<string, AccountRecord> _storage = new Dictionary<string, AccountRecord>();
+    private readonly Dictionary<string, AccountRecord> _storage = new();
 
     public AccountRepository()
     {
-            _storage.Add("", new AccountRecord
-            {
-                Email = "test@test.com",
-                Reference = "1234"
-            });
-
-            _storage.Add("", new AccountRecord
-            {
-                Email = "test_admin@test.com",
-                Reference = "1234"
-            });
+        _storage.Add("", new AccountRecord
+        {
+            Email = "test@test.com",
+            Reference = "1234"
+        });
     }
 
     public AccountRecord GetByReference(string reference)
     {
-        if(_storage.TryGetValue(reference, out AccountRecord account))
+        if (_storage.TryGetValue(reference, out var account))
             return account;
-        
-         throw new Exception("Could not find reference");
+
+        throw new KeyNotFoundException("Could not find reference");
     }
 }
 

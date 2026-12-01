@@ -17,5 +17,5 @@ public class AccountController : ControllerBase
 
 public class AccountResponse
 {
-    public string Email { get; set; }
+    public required string Email { get; set; }
 }
