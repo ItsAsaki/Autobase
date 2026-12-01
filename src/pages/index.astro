@@ -1,11 +1,35 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-	<Welcome />
+    <div id="container">
+        <main>
+            <section id="hero">
+                <h1>Autobase</h1>
+                <p id="backend-status" aria-live="polite">
+                    Checking C# backend...
+                </p>
+            </section>
+        </main>
+    </div>
 </Layout>
+
+<script>
+    const status = document.querySelector("#backend-status");
+
+    // Using the api to connect to C#
+    fetch("/api/account")
+        .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
+        .then((account) => {
+            if (status)
+                status.textContent = `C# backend connected: ${account.email}`;
+        })
+        .catch((error) => {
+            if (status)
+                status.textContent = `C# backend unavailable: ${error.message}`;
+        });
+</script>
