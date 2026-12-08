@@ -25,4 +25,9 @@ Accept: application/json
 
 ###
 
+GET {{Autobase_HostAddress}}/order/vehicle
+Accept: application/json
+
+###
+
 POST {{Autobase_HostAddress}}/account/logout

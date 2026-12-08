@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Nav from "../layouts/Nav.astro";
+import CarCarousel from "../components/CarCarousel.vue";
 ---
 
 <Layout>
@@ -9,9 +10,7 @@ import Nav from "../layouts/Nav.astro";
         <main>
             <section id="hero" class="dashboard-page">
                 <h1>Dashboard</h1>
-                <section>
-                    <p>Car Carousel</p>
-                </section>
+                <CarCarousel client:load />
             </section>
 
         </main>
@@ -39,6 +38,8 @@ import Nav from "../layouts/Nav.astro";
 
 <style>
     .dashboard-page {
+        width: min(100%, 1200px);
+        align-items: stretch;
         gap: 20px;
         padding: 84px 20px 48px;
     }
