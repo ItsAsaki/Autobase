@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { formatRegionalPrice, loadRegionalPricing } from "../utils/regionalPricing";
 
 interface Vehicle {
     id: string;
@@ -46,6 +47,21 @@ function displayValue(value: unknown): string | undefined {
         return value.toLocaleString();
     }
     return undefined;
+}
+
+function formatMileage(value: unknown): string | undefined {
+    const mileage = displayValue(value);
+    return mileage ? `${mileage} miles` : undefined;
+}
+
+function formatPrice(value: unknown): string | undefined {
+    if (typeof value !== "number" && typeof value !== "string") return undefined;
+    const numericValue =
+        typeof value === "number"
+            ? value
+            : Number(String(value).replace(/[^\d.-]/g, ""));
+    if (!Number.isFinite(numericValue)) return displayValue(value);
+    return formatRegionalPrice(numericValue);
 }
 
 function findVehicleCollection(payload: unknown): unknown[] | undefined {
@@ -122,7 +138,7 @@ function toVehicle(value: unknown, index: number): Vehicle {
         "askingPrice",
         "salePrice",
     ]);
-    const price = displayValue(priceValue);
+    const price = formatPrice(priceValue);
     const imageUrl = displayValue(
         readField(fields, [
             "imageUrl",
@@ -134,7 +150,7 @@ function toVehicle(value: unknown, index: number): Vehicle {
     );
     const detailFields: [string, unknown][] = [
         ["Registration", readField(fields, ["registration", "registrationNumber"])],
-        ["Mileage", readField(fields, ["mileage", "odometer"])],
+        ["Mileage", formatMileage(readField(fields, ["mileage", "odometer"]))],
         ["Fuel", readField(fields, ["fuelType", "fuel"])],
         ["Transmission", readField(fields, ["transmission", "gearbox"])],
     ];
@@ -216,7 +232,7 @@ async function loadVehicles() {
 }
 
 onMounted(() => {
-    loadVehicles();
+    void loadRegionalPricing().then(loadVehicles);
 });
 
 onBeforeUnmount(() => {

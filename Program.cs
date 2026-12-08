@@ -1,6 +1,7 @@
 using Autobase.Controllers.Accounts;
 using Autobase.Controllers.Orders;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,8 @@ builder.Services.AddSingleton<IPasswordHasher<AccountRecord>, PasswordHasher<Acc
 builder.Services.AddSingleton<AccountRepository>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddDbContext<VehicleDbContext>(options =>
+    options.UseInMemoryDatabase("AutobaseVehicles"));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -46,6 +49,12 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var vehicleDatabase = scope.ServiceProvider.GetRequiredService<VehicleDbContext>();
+    vehicleDatabase.Database.EnsureCreated();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

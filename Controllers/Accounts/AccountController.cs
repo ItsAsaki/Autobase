@@ -60,6 +60,19 @@ public sealed class AccountController(IAccountService accountService) : Controll
     }
 
     [Authorize]
+    [HttpGet(GetTemplates.AccountBalance)]
+    [ProducesResponseType(typeof(AccountBalanceResponse), StatusCodes.Status200OK)]
+    public ActionResult<AccountBalanceResponse> GetBalance()
+    {
+        var accountReference = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(accountReference))
+            return Unauthorized();
+
+        return Ok(new AccountBalanceResponse(
+            accountService.GetMoney(accountReference)));
+    }
+
+    [Authorize]
     [HttpPost(GetTemplates.Logout)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout()
@@ -84,3 +97,4 @@ public sealed record AccountResponse(string Email);
 
 /// <summary>Indicates whether the current request has an authenticated account.</summary>
 public sealed record AuthStatusResponse(bool Authenticated, string? Email);
+public sealed record AccountBalanceResponse(decimal Money);

@@ -18,7 +18,8 @@ public class AccountRepository
             Username = "demo",
             Password = "demo",
             Reference = "1234",
-            PasswordHash = string.Empty
+            PasswordHash = string.Empty,
+            Money = 0
         };
 
         account.PasswordHash = _passwordHasher.HashPassword(account, account.Password);
@@ -56,6 +57,25 @@ public class AccountRepository
 
         return account;
     }
+
+    public decimal GetMoney(string reference) =>
+        GetByReference(reference).Money;
+
+    public bool TrySpendMoney(string reference, decimal amount)
+    {
+        var account = GetByReference(reference);
+        if (amount < 0 || account.Money < amount)
+            return false;
+
+        account.Money -= amount;
+        return true;
+    }
+
+    public void AddMoney(string reference, decimal amount)
+    {
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        GetByReference(reference).Money += amount;
+    }
 }
 
 public class AccountRecord
@@ -65,4 +85,5 @@ public class AccountRecord
     public required string Username { get; set; }
     public required string PasswordHash { get; set; }
     public string Password { get; internal set; }
+    public decimal Money { get; set; }
 }

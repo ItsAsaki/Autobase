@@ -9,15 +9,95 @@ import CarCarousel from "../components/CarCarousel.vue";
     <div id="container">
         <main>
             <section id="hero" class="dashboard-page">
-                <h1>Dashboard</h1>
+                <header class="dashboard-heading">
+                    <div>
+                        <p class="dashboard-kicker">Your garage</p>
+                        <h1>Good morning</h1>
+                        <p>Manage the vehicles you own and find your next one.</p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <button id="buy-vehicle-button" class="dashboard-action dashboard-action-secondary" type="button">
+                            <span aria-hidden="true">＋</span>
+                            Buy a vehicle
+                        </button>
+                        <button id="sell-vehicle-button" class="dashboard-action dashboard-action-primary" type="button">
+                            <span aria-hidden="true">↗</span>
+                            Sell a vehicle
+                        </button>
+                    </div>
+                </header>
+
+                <div class="dashboard-summary" aria-label="Account summary">
+                    <article class="summary-card">
+                        <div class="summary-icon summary-icon-blue" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M3 16l2-6h14l2 6v4h-2v-2H5v2H3v-4Zm3-6 2-4h8l2 4M7 15h.01M17 15h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p>Vehicles owned</p>
+                            <strong id="owned-count">—</strong>
+                        </div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon summary-icon-purple" aria-hidden="true">$</div>
+                        <div>
+                            <p>Money</p>
+                            <strong id="money-count">0</strong>
+                        </div>
+                    </article>
+                    <article class="summary-card">
+                        <div class="summary-icon summary-icon-green" aria-hidden="true">✓</div>
+                        <div>
+                            <p>Completed sales</p>
+                            <strong>0</strong>
+                        </div>
+                    </article>
+                </div>
+
                 <CarCarousel client:load />
             </section>
 
         </main>
     </div>
+
+    <dialog id="buy-vehicle-dialog" class="dashboard-dialog">
+        <div class="dialog-form">
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+            <p class="dialog-kicker">Buy</p>
+            <h2>Available vehicles</h2>
+            <p class="dialog-description">Choose a vehicle already listed in the catalogue.</p>
+            <div id="available-vehicles" class="available-vehicles" aria-live="polite">
+                Loading available vehicles...
+            </div>
+            <p class="dialog-status" aria-live="polite"></p>
+        </div>
+    </dialog>
+
+    <dialog id="sell-vehicle-dialog" class="dashboard-dialog">
+        <form id="sell-vehicle-form" method="dialog" class="dialog-form">
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+            <p class="dialog-kicker">Sell</p>
+            <h2>Sell a vehicle</h2>
+            <p class="dialog-description">Choose one of the vehicles in your current inventory.</p>
+            <label>
+                Vehicle from your inventory
+                <select id="owned-vehicle-select" name="vehicleId" required>
+                    <option value="">Loading your vehicles...</option>
+                </select>
+            </label>
+            <button class="dialog-submit" type="submit">Sell selected vehicle</button>
+            <p class="dialog-status" aria-live="polite"></p>
+        </form>
+    </dialog>
 </Layout>
 
 <script>
+    import { formatRegionalPrice, loadRegionalPricing } from "../utils/regionalPricing";
+
+    let availableMoney = 0;
+    void loadRegionalPricing();
+
     fetch("/api/auth/status", { credentials: "same-origin" })
         .then(async (response) => {
             if (!response.ok) {
@@ -34,7 +114,309 @@ import CarCarousel from "../components/CarCarousel.vue";
         .catch(() => {
             window.location.replace("/login");
         });
+
+    const ownedCount = document.querySelector<HTMLElement>("#owned-count");
+    const moneyCount =
+        document.querySelector<HTMLElement>("#money-count");
+
+    async function loadMoney() {
+        try {
+            const response = await fetch("/api/account/balance", {
+                credentials: "same-origin",
+                cache: "no-store",
+            });
+            if (!response.ok) return;
+            const payload = await response.json() as { money?: number };
+            availableMoney = payload.money ?? 0;
+            if (moneyCount) {
+                moneyCount.textContent = formatRegionalPrice(availableMoney);
+            }
+        } catch {
+            availableMoney = 0;
+        }
+    }
+
+    void loadMoney();
+
+    fetch("/api/order/vehicle", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+    })
+        .then((response) => response.ok ? response.json() : Promise.reject())
+        .then((payload: { vehicles?: unknown[] }) => {
+            if (ownedCount) {
+                ownedCount.textContent = String(payload.vehicles?.length ?? 0);
+            }
+        })
+        .catch(() => {
+            if (ownedCount) ownedCount.textContent = "0";
+        });
+
+    const buyDialog =
+        document.querySelector<HTMLDialogElement>("#buy-vehicle-dialog");
+    const sellDialog =
+        document.querySelector<HTMLDialogElement>("#sell-vehicle-dialog");
+    const buyButton =
+        document.querySelector<HTMLButtonElement>("#buy-vehicle-button");
+    const sellButton =
+        document.querySelector<HTMLButtonElement>("#sell-vehicle-button");
+
+    buyButton?.addEventListener("click", () => {
+        buyDialog?.showModal();
+        void loadAvailableVehicles();
+    });
+    sellButton?.addEventListener("click", () => {
+        sellDialog?.showModal();
+        void loadOwnedVehiclesForSale();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-close-dialog]")
+        .forEach((button) => {
+            button.addEventListener("click", () => {
+                button.closest("dialog")?.close();
+            });
+        });
+
+    type VehicleApiRecord = {
+        id: string;
+        make?: string;
+        model?: string;
+        year?: number;
+        price?: number;
+        imageUrl?: string;
+        mileage?: number;
+        fuelType?: string;
+        transmission?: string;
+    };
+
+    async function getVehicles(path: string): Promise<VehicleApiRecord[]> {
+        const response = await fetch(path, {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(`Unable to load vehicles (HTTP ${response.status}).`);
+        const payload = await response.json() as { vehicles?: VehicleApiRecord[] };
+        return payload.vehicles ?? [];
+    }
+
+    function formatVehiclePrice(price?: number): string {
+        return formatRegionalPrice(price);
+    }
+
+    async function loadAvailableVehicles() {
+        const list =
+            document.querySelector<HTMLElement>("#available-vehicles");
+        if (!list) return;
+
+        list.textContent = "Loading available vehicles...";
+        try {
+            await loadMoney();
+            const vehicles = await getVehicles("/api/order/vehicle/available");
+            if (vehicles.length === 0) {
+                list.textContent = "There are no vehicles available right now.";
+                return;
+            }
+
+            list.replaceChildren();
+            for (const vehicle of vehicles) {
+                const card = document.createElement("article");
+                card.className = "available-vehicle";
+
+                const image = document.createElement("img");
+                image.src = vehicle.imageUrl ?? "";
+                image.alt = `${vehicle.year ?? ""} ${vehicle.make ?? ""} ${vehicle.model ?? ""}`.trim();
+                image.loading = "lazy";
+                image.className = "available-vehicle-image";
+
+                const copy = document.createElement("div");
+                copy.className = "available-vehicle-copy";
+                const title = document.createElement("strong");
+                title.textContent =
+                    `${vehicle.year ? `${vehicle.year} ` : ""}${vehicle.make ?? ""} ${vehicle.model ?? ""}`.trim();
+                const meta = document.createElement("span");
+                meta.textContent =
+                    `${formatVehiclePrice(vehicle.price)} · ${vehicle.mileage?.toLocaleString() ?? "?"} miles`;
+                copy.append(title, meta);
+
+                const buy = document.createElement("button");
+                buy.type = "button";
+                buy.className = "available-buy-button";
+                const price = vehicle.price ?? 0;
+                buy.textContent = price <= availableMoney ? "Buy" : "Need money";
+                buy.disabled = price > availableMoney;
+                if (!buy.disabled) {
+                    buy.addEventListener("click", () => void buyVehicle(vehicle.id));
+                }
+
+                card.append(image, copy, buy);
+                list.append(card);
+            }
+        } catch (error) {
+            list.textContent =
+                error instanceof Error ? error.message : "Unable to load vehicles.";
+        }
+    }
+
+    async function buyVehicle(vehicleId: string) {
+        const status =
+            buyDialog?.querySelector<HTMLElement>(".dialog-status");
+        if (status) status.textContent = "Adding vehicle to your inventory...";
+
+        const response = await fetch("/api/order/vehicle/buy", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+            },
+            body: JSON.stringify({ vehicleId }),
+        });
+
+        if (!response.ok) {
+            if (status) {
+                status.textContent =
+                    await response.text() || "Unable to buy this vehicle.";
+            }
+            return;
+        }
+
+        if (status) status.textContent = "Vehicle purchased.";
+        window.setTimeout(() => window.location.reload(), 450);
+    }
+
+    async function loadOwnedVehiclesForSale() {
+        const select =
+            document.querySelector<HTMLSelectElement>("#owned-vehicle-select");
+        if (!select) return;
+
+        select.replaceChildren(new Option("Loading your vehicles...", ""));
+        try {
+            const vehicles = await getVehicles("/api/order/vehicle");
+            select.replaceChildren();
+            if (vehicles.length === 0) {
+                select.add(new Option("No vehicles in your inventory", ""));
+                select.disabled = true;
+                return;
+            }
+
+            select.disabled = false;
+            select.add(new Option("Select a vehicle", ""));
+            for (const vehicle of vehicles) {
+                select.add(new Option(
+                    `${vehicle.year ? `${vehicle.year} ` : ""}${vehicle.make ?? ""} ${vehicle.model ?? ""} · ${formatVehiclePrice(vehicle.price)}`.trim(),
+                    vehicle.id,
+                ));
+            }
+        } catch (error) {
+            select.replaceChildren(new Option(
+                error instanceof Error ? error.message : "Unable to load inventory",
+                "",
+            ));
+            select.disabled = true;
+        }
+    }
+
+    const sellForm =
+        document.querySelector<HTMLFormElement>("#sell-vehicle-form");
+    sellForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = new FormData(sellForm);
+        const vehicleId = String(form.get("vehicleId") ?? "").trim();
+        const status = sellForm.querySelector<HTMLElement>(".dialog-status");
+        if (!vehicleId) {
+            if (status) status.textContent = "Select a vehicle from your inventory.";
+            return;
+        }
+
+        if (status) status.textContent = "Selling vehicle...";
+        const response = await fetch("/api/order/vehicle/sell", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+            },
+            body: JSON.stringify({ vehicleId }),
+        });
+
+        if (!response.ok) {
+            if (status) {
+                status.textContent =
+                    await response.text() || "Unable to sell this vehicle.";
+            }
+            return;
+        }
+
+        if (status) status.textContent = "Vehicle moved to the available catalogue.";
+        window.setTimeout(() => window.location.reload(), 450);
+    });
 </script>
+
+<style is:global>
+    .dashboard-dialog .available-vehicles {
+        display: grid;
+        max-height: 420px;
+        gap: 10px;
+        overflow-y: auto;
+    }
+
+    .dashboard-dialog .available-vehicle {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+    }
+
+    .dashboard-dialog .available-vehicle-image {
+        width: 96px;
+        height: 72px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--border);
+    }
+
+    .dashboard-dialog .available-vehicle-copy {
+        display: grid;
+        min-width: 0;
+        gap: 5px;
+    }
+
+    .dashboard-dialog .available-vehicle-copy strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard-dialog .available-vehicle-copy span {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+
+    .dashboard-dialog .available-buy-button {
+        min-height: 38px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--autobase-gradient);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .dashboard-dialog .available-buy-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+</style>
 
 <style>
     .dashboard-page {
@@ -42,5 +424,331 @@ import CarCarousel from "../components/CarCarousel.vue";
         align-items: stretch;
         gap: 20px;
         padding: 84px 20px 48px;
+    }
+
+    .dashboard-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        width: 100%;
+    }
+
+    .dashboard-kicker {
+        margin-bottom: 6px;
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .dashboard-heading h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.1rem);
+        letter-spacing: -0.055em;
+    }
+
+    .dashboard-heading > div > p:last-child {
+        margin-top: 8px;
+        color: var(--text-muted);
+    }
+
+    .dashboard-actions {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 10px;
+    }
+
+    .dashboard-action {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 650;
+    }
+
+    .dashboard-action-primary {
+        border-color: transparent;
+        background: var(--autobase-gradient);
+        color: #fff;
+    }
+
+    .dashboard-action-secondary {
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .dashboard-summary {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .summary-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 92px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 10px 28px rgba(50, 69, 255, 0.07);
+    }
+
+    [data-theme="dark"] .summary-card {
+        background: rgba(22, 27, 43, 0.82);
+    }
+
+    .summary-icon {
+        display: grid;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 750;
+    }
+
+    .summary-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .summary-icon-blue {
+        background: rgba(50, 69, 255, 0.1);
+        color: #4d60ff;
+    }
+
+    .summary-icon-purple {
+        background: rgba(188, 82, 238, 0.12);
+        color: #a94ed2;
+    }
+
+    .summary-icon-green {
+        background: rgba(25, 166, 117, 0.12);
+        color: #17865f;
+    }
+
+    .summary-card p {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+
+    .summary-card strong {
+        display: block;
+        margin-top: 3px;
+        font-size: 1.35rem;
+    }
+
+    .dashboard-dialog {
+        width: min(calc(100% - 32px), 560px);
+        margin: auto;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: var(--card-bg);
+        color: var(--text);
+        box-shadow: 0 24px 80px rgba(17, 24, 39, 0.24);
+    }
+
+    .dashboard-dialog::backdrop {
+        background: rgba(18, 23, 38, 0.46);
+        backdrop-filter: blur(5px);
+    }
+
+    .dialog-form {
+        display: grid;
+        position: relative;
+        gap: 14px;
+        padding: 28px;
+    }
+
+    .dialog-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 1.3rem;
+    }
+
+    .dialog-kicker {
+        color: var(--primary);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .dialog-form h2 {
+        margin-right: 36px;
+        font-size: 1.55rem;
+    }
+
+    .dialog-description {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .dialog-form label {
+        display: grid;
+        gap: 7px;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        font-weight: 650;
+    }
+
+    .dialog-form input {
+        width: 100%;
+        min-height: 46px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+    }
+
+    .dialog-form select {
+        width: 100%;
+        min-height: 46px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+    }
+
+    .available-vehicles {
+        display: grid;
+        max-height: 420px;
+        gap: 10px;
+        overflow-y: auto;
+    }
+
+    .available-vehicle {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+    }
+
+    .available-vehicle-image {
+        width: 96px;
+        height: 72px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--border);
+    }
+
+    .available-vehicle-copy {
+        display: grid;
+        min-width: 0;
+        gap: 5px;
+    }
+
+    .available-vehicle-copy strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .available-vehicle-copy span {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+
+    .available-buy-button {
+        min-height: 38px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--autobase-gradient);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .dialog-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .dialog-submit {
+        min-height: 46px;
+        margin-top: 4px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--autobase-gradient);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+    }
+
+    .dialog-status {
+        min-height: 18px;
+        color: var(--primary);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    @media (max-width: 720px) {
+        .dashboard-heading {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .dashboard-actions {
+            width: 100%;
+        }
+
+        .dashboard-action {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .dashboard-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .summary-card {
+            min-height: 82px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .dashboard-actions {
+            flex-direction: column;
+        }
+
+        .dialog-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
