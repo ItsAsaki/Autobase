@@ -5,18 +5,87 @@ import Nav from "../layouts/Nav.astro";
 
 <Layout>
     <Nav />
-    <div id="container">
-        <main>
-            <section id="hero" class="account-page">
-                <h1>Account</h1>
-                <p id="account-status" aria-live="polite">
-                    Checking your sign-in...
-                </p>
-                <button id="logout-button" type="button">Sign out</button>
-                <p id="logout-status" aria-live="polite"></p>
-            </section>
-        </main>
-    </div>
+    <main id="account-main">
+        <section class="account-shell" aria-labelledby="account-title">
+            <header class="account-heading">
+                <p class="account-kicker">ACCOUNT</p>
+                <h1 id="account-title">Account settings</h1>
+                <p>Manage your sign-in and account access.</p>
+            </header>
+
+            <div class="account-card">
+                <div class="account-identity">
+                    <span class="account-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </span>
+                    <div class="account-identity-copy">
+                        <p>Signed in as</p>
+                        <p id="account-status" aria-live="polite">
+                            Checking your sign-in...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="account-actions">
+                    <section class="account-action">
+                        <div class="account-action-copy">
+                            <h2>Password</h2>
+                            <p>Get a secure link to reset your password.</p>
+                        </div>
+                        <a class="account-button account-button-secondary" href="/forgot-password">
+                            Reset password
+                        </a>
+                    </section>
+
+                    <section class="account-action">
+                        <div class="account-action-copy">
+                            <h2>Current session</h2>
+                            <p>Sign out of Autobase on this device.</p>
+                        </div>
+                        <div class="account-action-control">
+                            <button
+                                id="logout-button"
+                                class="account-button account-button-primary"
+                                type="button"
+                            >
+                                Sign out
+                            </button>
+                            <p
+                                id="logout-status"
+                                class="account-status"
+                                aria-live="polite"
+                            >
+                            </p>
+                        </div>
+                    </section>
+                </div>
+
+                <hr class="account-divider" aria-hidden="true" />
+
+                <section class="account-danger-zone" style="padding-top: 1rem">
+                    <div class="account-action-copy">
+                        <h2>Delete account</h2>
+                        <p>Account deletion isn't available yet.</p>
+                    </div>
+                    <button
+                        class="account-button account-button-danger"
+                        type="button"
+                        disabled
+                    >
+                        Delete account
+                    </button>
+                </section>
+            </div>
+        </section>
+    </main>
 </Layout>
 
 <script>
@@ -29,20 +98,24 @@ import Nav from "../layouts/Nav.astro";
     fetch("/api/auth/status", { credentials: "same-origin" })
         .then(async (response) => {
             if (!response.ok) {
-                throw new Error(`Unable to check sign-in (HTTP ${response.status})`);
+                throw new Error(
+                    `Unable to check sign-in (HTTP ${response.status})`,
+                );
             }
             return response.json();
         })
-        .then((authStatus: { authenticated: boolean; email: string | null }) => {
-            if (!authStatus.authenticated) {
-                window.location.replace("/login");
-                return;
-            }
+        .then(
+            (authStatus: { authenticated: boolean; email: string | null }) => {
+                if (!authStatus.authenticated) {
+                    window.location.replace("/login");
+                    return;
+                }
 
-            if (accountStatus) {
-                accountStatus.textContent = `Signed in as ${authStatus.email ?? "your account"}.`;
-            }
-        })
+                if (accountStatus) {
+                    accountStatus.textContent = authStatus.email ?? "Your account";
+                }
+            },
+        )
         .catch(() => {
             window.location.replace("/login");
         });
@@ -69,32 +142,225 @@ import Nav from "../layouts/Nav.astro";
 </script>
 
 <style>
-    .account-page {
-        gap: 20px;
-        padding: 84px 20px 48px;
+    #account-main {
+        min-height: 100vh;
+        padding: 96px 20px 64px;
     }
 
-    #logout-button {
-        min-height: 44px;
-        padding: 0 20px;
+    .account-shell {
+        display: grid;
+        gap: 24px;
+        width: min(100%, 620px);
+        margin: 0 auto;
+    }
+
+    .account-heading {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .account-kicker {
+        color: var(--primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+    }
+
+    .account-heading h1 {
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        line-height: 1.15;
+    }
+
+    .account-heading > p:last-child,
+    .account-action-copy p,
+    .account-identity-copy > p:first-child {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+
+    .account-card {
+        padding: clamp(20px, 5vw, 32px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: var(--card-bg);
+        color: var(--text);
+        box-shadow:
+            0 24px 70px rgba(50, 69, 255, 0.12),
+            0 8px 24px rgba(17, 24, 39, 0.08);
+        backdrop-filter: blur(20px);
+    }
+
+    .account-identity {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .account-avatar {
+        display: grid;
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--autobase-gradient);
+        color: #ffffff;
+    }
+
+    .account-avatar svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .account-identity-copy {
+        min-width: 0;
+    }
+
+    .account-identity-copy > p:first-child {
+        margin-bottom: 4px;
+        font-size: 0.85rem;
+    }
+
+    #account-status {
+        overflow-wrap: anywhere;
+        font-size: 1rem;
+    }
+
+    .account-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .account-action:last-child {
+        border-bottom: 0;
+    }
+
+    .account-divider {
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .account-danger-zone {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .account-action-copy h2 {
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .account-action-copy p {
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .account-button {
+        display: inline-flex;
+        flex: 0 0 auto;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
         border: 1px solid var(--border);
         border-radius: 12px;
-        background: var(--surface);
-        color: var(--text);
         cursor: pointer;
         font: inherit;
+        font-size: 0.9rem;
+        text-decoration: none;
         transition:
-            background-color 0.2s ease,
-            border-color 0.2s ease;
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            background-color 0.2s ease;
     }
 
-    #logout-button:hover {
+    .account-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    .account-button-primary {
+        border-color: transparent;
+        background: var(--autobase-gradient);
+        color: #ffffff;
+    }
+
+    .account-button-primary:hover {
+        box-shadow: 0 8px 20px rgba(50, 69, 255, 0.24);
+    }
+
+    .account-button-secondary {
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .account-button-secondary:hover {
         border-color: var(--primary);
-        background: var(--card-bg);
+        box-shadow: 0 6px 16px rgba(50, 69, 255, 0.12);
     }
 
-    #logout-button:focus-visible {
+    .account-button-danger {
+        background: transparent;
+        color: var(--autobase-red);
+        cursor: not-allowed;
+        opacity: 0.65;
+    }
+
+    .account-action-control {
+        display: grid;
+        flex: 0 0 auto;
+        justify-items: end;
+        gap: 8px;
+    }
+
+    .account-status {
+        color: var(--autobase-red);
+        font-size: 0.85rem;
+        text-align: right;
+    }
+
+    .account-button:focus-visible {
         outline: 3px solid var(--primary);
         outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+        #account-main {
+            padding: 84px 16px 48px;
+        }
+
+        .account-action {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .account-button {
+            width: 100%;
+        }
+
+        .account-action-control {
+            width: 100%;
+        }
+
+        .account-danger-zone {
+            align-items: stretch;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .account-status {
+            text-align: left;
+        }
     }
 </style>
