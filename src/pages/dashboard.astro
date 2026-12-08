@@ -9,23 +9,16 @@ import Nav from "../layouts/Nav.astro";
         <main>
             <section id="hero" class="dashboard-page">
                 <h1>Dashboard</h1>
-                <p id="dashboard-status" aria-live="polite">
-                    Checking your sign-in...
-                </p>
-                <button id="logout-button" type="button">Sign out</button>
-                <p id="logout-status" aria-live="polite"></p>
+                <section>
+                    <p>Carousel</p>
+                </section>
             </section>
+
         </main>
     </div>
 </Layout>
 
 <script>
-    const dashboardStatus =
-        document.querySelector<HTMLElement>("#dashboard-status");
-    const logoutStatus = document.querySelector<HTMLElement>("#logout-status");
-    const logoutButton =
-        document.querySelector<HTMLButtonElement>("#logout-button");
-
     fetch("/api/auth/status", { credentials: "same-origin" })
         .then(async (response) => {
             if (!response.ok) {
@@ -38,63 +31,15 @@ import Nav from "../layouts/Nav.astro";
                 window.location.replace("/login");
                 return;
             }
-
-            if (dashboardStatus) {
-                dashboardStatus.textContent = `Signed in as ${authStatus.email ?? "your account"}.`;
-            }
         })
         .catch(() => {
             window.location.replace("/login");
         });
-
-    logoutButton?.addEventListener("click", async () => {
-        if (!logoutStatus) return;
-
-        logoutStatus.textContent = "Signing out...";
-        try {
-            const response = await fetch("/api/account/logout", {
-                credentials: "same-origin",
-                method: "POST",
-            });
-            if (!response.ok) {
-                throw new Error(`Sign out failed (HTTP ${response.status})`);
-            }
-
-            window.location.assign("/login");
-        } catch (error) {
-            logoutStatus.textContent =
-                error instanceof Error ? error.message : "Unable to sign out.";
-        }
-    });
 </script>
 
 <style>
     .dashboard-page {
         gap: 20px;
         padding: 84px 20px 48px;
-    }
-
-    #logout-button {
-        min-height: 44px;
-        padding: 0 20px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface);
-        color: var(--text);
-        cursor: pointer;
-        font: inherit;
-        transition:
-            background-color 0.2s ease,
-            border-color 0.2s ease;
-    }
-
-    #logout-button:hover {
-        border-color: var(--primary);
-        background: var(--card-bg);
-    }
-
-    #logout-button:focus-visible {
-        outline: 3px solid var(--primary);
-        outline-offset: 3px;
     }
 </style>

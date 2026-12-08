@@ -17,7 +17,18 @@
                     </a>
                 </li>
                 <li>
+                    <a href="/dashboard" class="nav-item" id="dashboard-nav-link" hidden>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="/account" class="nav-item" id="account-nav-link" hidden>
+                        Account
+                    </a>
+                </li>
+                <li>
                     <a
+                        id="twilltac-nav-link"
                         target="_blank"
                         href="https://twilltac.app"
                         class="nav-item"
@@ -57,8 +68,11 @@
         const navItems = document.querySelectorAll(".nav-item");
         const themeBtn = document.getElementById("theme-toggle");
         const authNavLink = document.getElementById("auth-nav-link");
+        const dashboardNavLink = document.getElementById("dashboard-nav-link");
+        const accountNavLink = document.getElementById("account-nav-link");
+        const twilltacNavLink = document.getElementById("twilltac-nav-link");
 
-        if (authNavLink) {
+        if (authNavLink && dashboardNavLink && accountNavLink && twilltacNavLink) {
             fetch("/api/auth/status", {
                 cache: "no-store",
                 credentials: "same-origin",
@@ -69,12 +83,18 @@
                 })
                 .then((status) => {
                     const authenticated = status.authenticated === true;
-                    authNavLink.textContent = authenticated ? "Dashboard" : "Login";
-                    authNavLink.href = authenticated ? "/dashboard" : "/login";
+                    authNavLink.hidden = authenticated;
+                    dashboardNavLink.hidden = !authenticated;
+                    accountNavLink.hidden = !authenticated;
+                    twilltacNavLink.hidden = authenticated;
                 })
                 .catch(() => {
                     authNavLink.textContent = "Login";
                     authNavLink.href = "/login";
+                    authNavLink.hidden = false;
+                    dashboardNavLink.hidden = true;
+                    accountNavLink.hidden = true;
+                    twilltacNavLink.hidden = false;
                 });
         }
 

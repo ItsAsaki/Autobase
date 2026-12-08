@@ -8,33 +8,21 @@ public class AccountRepository
     private readonly IPasswordHasher<AccountRecord> _passwordHasher;
 
     public AccountRepository(
-        IPasswordHasher<AccountRecord> passwordHasher,
-        IConfiguration configuration,
-        IWebHostEnvironment environment)
+        IPasswordHasher<AccountRecord> passwordHasher)
     {
         _passwordHasher = passwordHasher;
 
-        var password = configuration["DemoAccount:Password"];
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            if (!environment.IsDevelopment())
-            {
-                throw new InvalidOperationException(
-                    "Configure DemoAccount:Password outside Development.");
-            }
-
-            password = "12345678";
-        }
-
         var account = new AccountRecord
         {
-            Email = "test@test.com",
-            Username = "test",
+            Email = "demo@demo.com",
+            Username = "demo",
+            Password = "demo",
             Reference = "1234",
             PasswordHash = string.Empty
         };
-        account.PasswordHash = _passwordHasher.HashPassword(account, password);
-        _storage.Add("", account);
+
+        account.PasswordHash = _passwordHasher.HashPassword(account, account.Password);
+        _storage.Add(account.Reference, account);
     }
 
     public AccountRecord GetByReference(string reference)
@@ -76,4 +64,5 @@ public class AccountRecord
     public required string Email { get; set; }
     public required string Username { get; set; }
     public required string PasswordHash { get; set; }
+    public string Password { get; internal set; }
 }

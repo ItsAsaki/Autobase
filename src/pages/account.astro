@@ -1,0 +1,71 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../layouts/Nav.astro";
+---
+
+<Layout>
+    <Nav />
+    <div id="container">
+        <main>
+            <section id="hero" class="login-page">
+                <div class="login-card">
+                    <h1>Account</h1>
+                    <p id="account-status" class="login-description" aria-live="polite">
+                        Checking your account...
+                    </p>
+                    <button id="logout-button" class="login-submit" type="button">
+                        Sign out
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+</Layout>
+
+<script>
+    const accountStatus =
+        document.querySelector<HTMLElement>("#account-status");
+    const logoutButton =
+        document.querySelector<HTMLButtonElement>("#logout-button");
+
+    fetch("/api/auth/status", { credentials: "same-origin" })
+        .then(async (response) => {
+            if (!response.ok) {
+                throw new Error(`Unable to check sign-in (HTTP ${response.status})`);
+            }
+            return response.json();
+        })
+        .then((authStatus: { authenticated: boolean; email: string | null }) => {
+            if (!authStatus.authenticated) {
+                window.location.replace("/login");
+                return;
+            }
+
+            if (accountStatus) {
+                accountStatus.textContent = authStatus.email ?? "Your account";
+            }
+        })
+        .catch(() => {
+            window.location.replace("/login");
+        });
+
+    logoutButton?.addEventListener("click", async () => {
+        if (!accountStatus) return;
+
+        accountStatus.textContent = "Signing out...";
+        try {
+            const response = await fetch("/api/account/logout", {
+                credentials: "same-origin",
+                method: "POST",
+            });
+            if (!response.ok) {
+                throw new Error(`Sign out failed (HTTP ${response.status})`);
+            }
+
+            window.location.assign("/login");
+        } catch (error) {
+            accountStatus.textContent =
+                error instanceof Error ? error.message : "Unable to sign out.";
+        }
+    });
+</script>
