@@ -7,16 +7,13 @@ import Nav from "../layouts/Nav.astro";
     <Nav />
     <div id="container">
         <main>
-            <section id="hero" class="login-page">
-                <div class="login-card">
-                    <h1>Account</h1>
-                    <p id="account-status" class="login-description" aria-live="polite">
-                        Checking your account...
-                    </p>
-                    <button id="logout-button" class="login-submit" type="button">
-                        Sign out
-                    </button>
-                </div>
+            <section id="hero" class="account-page">
+                <h1>Account</h1>
+                <p id="account-status" aria-live="polite">
+                    Checking your sign-in...
+                </p>
+                <button id="logout-button" type="button">Sign out</button>
+                <p id="logout-status" aria-live="polite"></p>
             </section>
         </main>
     </div>
@@ -25,6 +22,7 @@ import Nav from "../layouts/Nav.astro";
 <script>
     const accountStatus =
         document.querySelector<HTMLElement>("#account-status");
+    const logoutStatus = document.querySelector<HTMLElement>("#logout-status");
     const logoutButton =
         document.querySelector<HTMLButtonElement>("#logout-button");
 
@@ -42,7 +40,7 @@ import Nav from "../layouts/Nav.astro";
             }
 
             if (accountStatus) {
-                accountStatus.textContent = authStatus.email ?? "Your account";
+                accountStatus.textContent = `Signed in as ${authStatus.email ?? "your account"}.`;
             }
         })
         .catch(() => {
@@ -50,9 +48,9 @@ import Nav from "../layouts/Nav.astro";
         });
 
     logoutButton?.addEventListener("click", async () => {
-        if (!accountStatus) return;
+        if (!logoutStatus) return;
 
-        accountStatus.textContent = "Signing out...";
+        logoutStatus.textContent = "Signing out...";
         try {
             const response = await fetch("/api/account/logout", {
                 credentials: "same-origin",
@@ -64,8 +62,39 @@ import Nav from "../layouts/Nav.astro";
 
             window.location.assign("/login");
         } catch (error) {
-            accountStatus.textContent =
+            logoutStatus.textContent =
                 error instanceof Error ? error.message : "Unable to sign out.";
         }
     });
 </script>
+
+<style>
+    .account-page {
+        gap: 20px;
+        padding: 84px 20px 48px;
+    }
+
+    #logout-button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    #logout-button:hover {
+        border-color: var(--primary);
+        background: var(--card-bg);
+    }
+
+    #logout-button:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+    }
+</style>
