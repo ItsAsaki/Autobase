@@ -1,6 +1,8 @@
 ---
 import background from "../assets/background.svg";
 import Footer from "./Footer.astro";
+
+const isHomePage = Astro.url.pathname === "/";
 ---
 
 <!doctype html>
@@ -36,6 +38,28 @@ import Footer from "./Footer.astro";
     </head>
     <body>
         <img id="background" src={background.src} alt="" fetchpriority="high" />
+
+        {
+            isHomePage ? (
+                <div id="site-loader" aria-hidden="true">
+                    <div id="site-loader-brand">
+                        <span id="site-loader-title">Autobase</span>
+                        <span id="site-loader-byline">Made by Asaki (あさき)</span>
+                    </div>
+                </div>
+            ) : (
+                <div id="page-loader" aria-hidden="true">
+                    <div id="page-loader-content">
+                        <span id="page-loader-title">Autobase</span>
+                        <span id="page-loader-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                    </div>
+                </div>
+            )
+        }
 
         <slot />
         <Footer />

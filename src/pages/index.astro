@@ -100,15 +100,22 @@ const pricingPlans = [
 </Layout>
 
 <script>
-    const status = document.querySelector("#backend-status");
+    const status = document.querySelector<HTMLElement>("#backend-status");
 
     fetch("/api/test")
         .then((response) => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
         })
-        .then((test) => {
-            if (status) status.textContent = test.test;
+        .then((test: { test: string }) => {
+            if (!status) return;
+
+            const authorLink = document.createElement("a");
+            authorLink.href = "https://git.cpkg.dev/ItsAsaki?tab=activity";
+            authorLink.target = "_blank";
+            authorLink.rel = "noopener noreferrer";
+            authorLink.textContent = test.test;
+            status.replaceChildren(authorLink);
         })
         .catch((error) => {
             if (status)
@@ -222,5 +229,16 @@ const pricingPlans = [
         .about-highlight {
             min-height: 13rem;
         }
+    }
+
+    :global(#backend-status a) {
+        color: var(--primary);
+        text-decoration: none;
+        text-underline-offset: 0.2em;
+    }
+
+    :global(#backend-status a:hover),
+    :global(#backend-status a:focus-visible) {
+        text-decoration: underline;
     }
 </style>
