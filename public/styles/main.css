@@ -726,9 +726,17 @@ nav.hidden {
     text-align: center;
 }
 
+.title {
+    padding-top: 4rem;
+}
+
 @media (max-width: 480px) {
     .login-page {
         padding: 76px 16px 32px;
+    }
+
+    .title {
+        padding-top: 2rem;
     }
 }
 
